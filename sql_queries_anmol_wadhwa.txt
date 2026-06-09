@@ -1,0 +1,77 @@
+Write a query to calculate the average age of employees in each department.
+Write a query to find the department with the highest number of employees whose age is above 40.
+Write a query to retrieve the count of employees who have in joined in last 100 days.
+Write a query to update the joining date of all employees in the HR department to the yesterday.
+Write a query to retrieve the count of employees who have in joined in last 100 days.
+
+-- Write a query to calculate the average age of employees in each department.
+
+SELECT dept.name, AVG(age) as avg_age_dept_wise FROM employees emp
+JOIN departments dept
+ON emp.department_id=dept.id
+GROUP BY dept.name
+
+
+Output:
++------------+-------------------+
+| name       | avg_age_dept_wise |
++------------+-------------------+
+| IT         |           37.5500 |
+| HR         |           38.4000 |
+| Finance    |           41.4500 |
+| Marketing  |           41.4000 |
+| Operations |           38.5500 |
++------------+-------------------+
+
+
+-- Write a query to find the department with the highest number of employees whose age is above 40.
+
+SELECT dept.name as dept_name, COUNT(*) as employee_count FROM employees emp
+JOIN departments dept
+ON emp.department_id=dept.id
+WHERE emp.age>40
+GROUP BY dept.name
+ORDER BY employee_count DESC
+LIMIT 1
+
+Output:
++------------+----------------+
+| dept_name  | employee_count |
++------------+----------------+
+| Operations |            101 |
++------------+----------------+
+
+
+-- Write a query to retrieve the count of employees who have in joined in last 100 days.
+
+SELECT COUNT(*) as employee_count FROM employees WHERE joining_date >= CURDATE() - INTERVAL 100 DAY;
+
+Output:
++----------------+
+| employee_count |
++----------------+
+|            100 |
++----------------+
+
+
+-- Write a query to update the joining date of all employees in the HR department to the yesterday.
+
+UPDATE employees emp
+JOIN departments dept
+ON emp.department_id=dept.id
+SET emp.joining_date = CURDATE() - INTERVAL 1 DAY
+WHERE dept.name='HR';
+
+
+
+-- Write a query to retrieve the count of employees who have in joined in last 100 days.
+
+SELECT COUNT(*) as employee_count FROM employees WHERE joining_date >= CURDATE() - INTERVAL 100 DAY;
+
+
+Output:
++----------------+
+| employee_count |
++----------------+
+|            280 |
++----------------+
