@@ -1,0 +1,34 @@
+WITH attendance AS (
+    SELECT
+        resource_id,
+        date,
+        MIN(CASE WHEN is_clock_in = 1 THEN start_time END) AS clock_in_time,
+        MAX(CASE WHEN is_clock_out = 1 THEN end_time END) AS clock_out_time
+    FROM test_de
+    GROUP BY resource_id, date
+),
+working_hours AS (
+    SELECT
+        resource_id,
+        date,
+        ROUND(
+            SUM(
+                (julianday(end_time) - julianday(start_time)) * 24
+            ),
+            2
+        ) AS total_hours
+    FROM test_de
+    GROUP BY resource_id, date
+)
+SELECT
+    a.resource_id,
+    a.date,
+    a.clock_in_time,
+    a.clock_out_time,
+    w.total_hours
+FROM attendance a
+JOIN working_hours w
+    ON a.resource_id = w.resource_id
+   AND a.date = w.date
+WHERE a.clock_in_time IS NOT NULL
+  AND a.clock_out_time IS NOT NULL;
